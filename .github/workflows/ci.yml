@@ -199,8 +199,10 @@ jobs:
       - name: Define immutable image names
         id: images
         run: |
-          echo "backend=${REGISTRY}/${IMAGE_NAME_BACKEND}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
-          echo "frontend=${REGISTRY}/${IMAGE_NAME_FRONTEND}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          BACKEND_NAME=$(printf '%s' "${IMAGE_NAME_BACKEND}" | tr '[:upper:]' '[:lower:]')
+          FRONTEND_NAME=$(printf '%s' "${IMAGE_NAME_FRONTEND}" | tr '[:upper:]' '[:lower:]')
+          echo "backend=${REGISTRY}/${BACKEND_NAME}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          echo "frontend=${REGISTRY}/${FRONTEND_NAME}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -348,7 +350,8 @@ jobs:
           import os, sys
           rendered = sys.stdin.read()
           for name in ('REGISTRY', 'REPOSITORY', 'TAG'):
-              rendered = rendered.replace('\${' + name + '}', os.environ[name])
+              val = os.environ[name].lower() if name == 'REPOSITORY' else os.environ[name]
+              rendered = rendered.replace('\${' + name + '}', val)
           sys.stdout.write(rendered)
           " > /tmp/hashchat-manifests.yaml
           kubectl apply --server-side --field-manager=github-actions -f /tmp/hashchat-manifests.yaml
@@ -431,7 +434,8 @@ jobs:
           import os, sys
           rendered = sys.stdin.read()
           for name in ('REGISTRY', 'REPOSITORY', 'TAG'):
-              rendered = rendered.replace('\${' + name + '}', os.environ[name])
+              val = os.environ[name].lower() if name == 'REPOSITORY' else os.environ[name]
+              rendered = rendered.replace('\${' + name + '}', val)
           sys.stdout.write(rendered)
           " > /tmp/hashchat-manifests.yaml
           kubectl apply --server-side --field-manager=github-actions -f /tmp/hashchat-manifests.yaml
