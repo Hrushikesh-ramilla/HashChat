@@ -104,6 +104,7 @@ async function mockApi(page, state = {}) {
 
     if (pathname === "/crypto/devices/register" && method === "POST") {
       state.deviceRegisterCount = (state.deviceRegisterCount || 0) + 1;
+      state.deviceRegistered = true;
       return route.fulfill(json({
         deviceId: "device-e2e",
         serverDeviceInternalId: 10,
@@ -113,7 +114,7 @@ async function mockApi(page, state = {}) {
     if (pathname === "/crypto/devices/current") {
       state.currentDeviceCount = (state.currentDeviceCount || 0) + 1;
 
-      if (state.forceDeviceRecovery && state.currentDeviceCount === 1) {
+      if (!state.deviceRegistered || (state.forceDeviceRecovery && state.currentDeviceCount === 1)) {
         return route.fulfill(json({ message: "device is not registered" }, 401));
       }
 

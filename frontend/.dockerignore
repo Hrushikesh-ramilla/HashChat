@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-ssr
+coverage
+release
+out
+build
+test-results
+playwright-report
+playwright-report-real
+.git
+.env
+*.local
+*.log
